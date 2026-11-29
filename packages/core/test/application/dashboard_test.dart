@@ -40,7 +40,7 @@ void main() {
     test('A new valid task can be created from/for the unnamed topic.', () {
       dashboard.createTask(
         topicId: Topic.defaultId,
-        title: 'New Task',
+        title: 'New Valid Task',
         importance: 50,
       );
       final unnamedTopicTasks = dashboard.getForTopic(Topic.defaultId);
@@ -59,26 +59,71 @@ void main() {
     });
   });
 
-  group(
-    'RQ-DB-2: Closing a task shall automatically set the `updatedAt` parameter',
-    () {
-      test('Closing a task should update the updatedAt field', () {
-        dashboard.createTask(
-          topicId: Topic.defaultId,
-          title: 'HighPrioTask',
-          importance: 100,
-        );
-        final task = dashboard.getPrioritizedForTopic(Topic.defaultId).first;
-        expect(task.title, equals('HighPrioTask'));
-        expect(task.importance, equals(100));
-        expect(task.updatedAt, equals(task.createdAt));
+  group('RQ-DB-2: Closing a task', () {
+    test('Closing a task should close it and keep it closed', () {
+      dashboard.createTask(
+        topicId: Topic.defaultId,
+        title: 'HighPrioTask',
+        importance: 90,
+      );
+      final task = dashboard.getPrioritizedForTopic(Topic.defaultId).first;
+      expect(task.title, equals('HighPrioTask'));
+      expect(task.importance, equals(90));
+      expect(task.isClosed, isNot(equals(true)));
 
-        dashboard.closeTask(task.id, task.topicId);
-        final closedTask = dashboard.getClosedForTopic(Topic.defaultId).last;
-        expect(closedTask.title, equals('HighPrioTask'));
-        expect(closedTask.importance, equals(100));
-        expect(closedTask.updatedAt, isNot(equals(closedTask.createdAt)));
-      });
-    },
-  );
+      dashboard.closeTask(task.id, task.topicId);
+      final closedTask = dashboard.getClosedForTopic(Topic.defaultId).first;
+      expect(closedTask.title, equals('HighPrioTask'));
+      expect(closedTask.importance, equals(90));
+      expect(closedTask.isClosed, equals(true));
+      dashboard.closeTask(closedTask.id, closedTask.topicId);
+
+      final closedAgainTask = dashboard.getClosedForTopic(Topic.defaultId).last;
+      expect(closedAgainTask.title, equals('HighPrioTask'));
+      expect(closedAgainTask.importance, equals(90));
+      expect(closedAgainTask.isClosed, equals(true));
+    });
+
+    test('Closing a task should close it and only reopen should reopen it', () {
+      dashboard.createTask(
+        topicId: Topic.defaultId,
+        title: 'HighPrioTask2',
+        importance: 95,
+      );
+      final task = dashboard.getPrioritizedForTopic(Topic.defaultId).first;
+      expect(task.title, equals('HighPrioTask2'));
+      expect(task.importance, equals(95));
+      expect(task.isClosed, isNot(equals(true)));
+
+      dashboard.closeTask(task.id, task.topicId);
+      final closedTask = dashboard.getClosedForTopic(Topic.defaultId).last;
+      expect(closedTask.title, equals('HighPrioTask2'));
+      expect(closedTask.importance, equals(95));
+      expect(closedTask.isClosed, equals(true));
+      dashboard.closeTask(closedTask.id, closedTask.topicId);
+
+      final reopenedTask = dashboard.getClosedForTopic(Topic.defaultId).last;
+      expect(reopenedTask.title, equals('HighPrioTask2'));
+      expect(reopenedTask.importance, equals(95));
+      expect(reopenedTask.isClosed, equals(true));
+    });
+
+    test('Closing a task should update the updatedAt field', () {
+      dashboard.createTask(
+        topicId: Topic.defaultId,
+        title: 'HighPrioTask3',
+        importance: 98,
+      );
+      final task = dashboard.getPrioritizedForTopic(Topic.defaultId).first;
+      expect(task.title, equals('HighPrioTask3'));
+      expect(task.importance, equals(98));
+      expect(task.updatedAt, equals(task.createdAt));
+
+      dashboard.closeTask(task.id, task.topicId);
+      final closedTask = dashboard.getClosedForTopic(Topic.defaultId).last;
+      expect(closedTask.title, equals('HighPrioTask3'));
+      expect(closedTask.importance, equals(98));
+      expect(closedTask.updatedAt, isNot(equals(closedTask.createdAt)));
+    });
+  });
 }
