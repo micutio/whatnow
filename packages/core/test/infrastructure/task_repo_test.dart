@@ -32,10 +32,6 @@ void main() {
         expect(closed.closedTaskCount, equals(1));
         expect(closed.closedTasks.first.isClosed, isTrue);
         expect(closed.closedTasks.first.importance, equals(75));
-
-        final reopened = closed.reopenTask(task.id);
-        expect(reopened.openTaskCount, equals(1));
-        expect(reopened.closedTaskCount, equals(0));
       });
     });
 

@@ -11,9 +11,6 @@ abstract interface class TaskRepository {
   /// Closes a given open task.
   TaskRepository closeTask(String taskId, String topicId);
 
-  /// Re-opens a given task.
-  TaskRepository reopenTask(String taskId);
-
   /// Returns open tasks in a prioritised order,
   /// determined by the given priority calculation.
   UnmodifiableListView<ValidatedTask> prioritizedItems(PriorityMetric priority);

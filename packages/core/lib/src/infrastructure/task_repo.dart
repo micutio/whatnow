@@ -36,18 +36,6 @@ class CoreTaskRepository implements TaskRepository {
   }
 
   @override
-  TaskRepository reopenTask(String taskId) {
-    return CoreTaskRepository(
-      items: _items.map((item) {
-        if (item.id == taskId) {
-          return item.copyWith(isClosed: false).validate();
-        }
-        return item;
-      }).toList(),
-    );
-  }
-
-  @override
   UnmodifiableListView<ValidatedTask> prioritizedItems(
     PriorityMetric priority,
   ) => _prioritize(_items.where((t) => !t.isClosed), priority);
